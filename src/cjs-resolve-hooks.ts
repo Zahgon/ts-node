@@ -38,14 +38,10 @@ export function installCommonjsResolveHooksIfNecessary(tsNodeService: Service) {
       options?: ModuleResolveFilenameOptions,
       ...rest: []
     ): string {
-      if (!tsNodeService.enabled())
-        return originalResolveFilename.call(this, request, parent, isMain, options, ...rest);
-
-      return Module_resolveFilename.call(this, request, parent, isMain, options, ...rest);
+        throw new Error("STUB");
     }
     function _findPath(this: any): string {
-      if (!tsNodeService.enabled()) return originalFindPath.apply(this, arguments as any);
-      return Module_findPath.apply(this, arguments as any);
+        throw new Error("STUB");
     }
   }
 }

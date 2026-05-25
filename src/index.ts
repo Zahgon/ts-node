@@ -110,17 +110,13 @@ export const INSPECT_CUSTOM = util.inspect.custom || 'inspect';
 const shouldDebug = yn(env.TS_NODE_DEBUG);
 /** @internal */
 export const debug = shouldDebug
-  ? (...args: any) => console.log(`[ts-node ${new Date().toISOString()}]`, ...args)
-  : () => undefined;
+  ? (...args: any) => { throw new Error("STUB"); }
+  : () => { throw new Error("STUB"); };
 const debugFn = shouldDebug
   ? <T, U>(key: string, fn: (arg: T) => U) => {
-      let i = 0;
-      return (x: T) => {
-        debug(key, x, ++i);
-        return fn(x);
-      };
-    }
-  : <T, U>(_: string, fn: (arg: T) => U) => fn;
+      throw new Error("STUB");
+  }
+  : <T, U>(_: string, fn: (arg: T) => U) => { throw new Error("STUB"); };
 
 /**
  * Export the current version.
@@ -442,24 +438,14 @@ export class TSError extends BaseError {
     public diagnosticCodes: number[],
     diagnostics: ReadonlyArray<_ts.Diagnostic> = []
   ) {
-    super(`⨯ Unable to compile TypeScript:\n${diagnosticText}`);
-    Object.defineProperty(this, 'diagnosticText', {
-      configurable: true,
-      writable: true,
-      value: diagnosticText,
-    });
-    Object.defineProperty(this, 'diagnostics', {
-      configurable: true,
-      writable: true,
-      value: diagnostics,
-    });
+      throw new Error("STUB");
   }
 
   /**
    * @internal
    */
   [INSPECT_CUSTOM]() {
-    return this.diagnosticText;
+      throw new Error("STUB");
   }
 }
 
@@ -642,17 +628,17 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
   const configFileDirname = configFilePath ? dirname(configFilePath) : null;
   const scopeDir = options.scopeDir ?? config.options.rootDir ?? configFileDirname ?? cwd;
   const ignoreBaseDir = configFileDirname ?? cwd;
-  const isScoped = options.scope ? (fileName: string) => relative(scopeDir, fileName).charAt(0) !== '.' : () => true;
+  const isScoped = options.scope ? (fileName: string) => { throw new Error("STUB"); } : () => { throw new Error("STUB"); };
   const shouldIgnore = createIgnore(
     ignoreBaseDir,
-    options.skipIgnore ? [] : (options.ignore || ['(?:^|/)node_modules/']).map((str) => new RegExp(str))
+    options.skipIgnore ? [] : (options.ignore || ['(?:^|/)node_modules/']).map((str) => { throw new Error("STUB"); })
   );
 
   const diagnosticHost: _ts.FormatDiagnosticsHost = {
-    getNewLine: () => ts.sys.newLine,
-    getCurrentDirectory: () => cwd,
+    getNewLine: () => { throw new Error("STUB"); },
+    getCurrentDirectory: () => { throw new Error("STUB"); },
     // TODO switch to getCanonicalFileName we already create later in scope
-    getCanonicalFileName: ts.sys.useCaseSensitiveFileNames ? (x) => x : (x) => x.toLowerCase(),
+    getCanonicalFileName: ts.sys.useCaseSensitiveFileNames ? (x) => { throw new Error("STUB"); } : (x) => { throw new Error("STUB"); },
   };
 
   if (options.transpileOnly && typeof transformers === 'function') {
@@ -695,26 +681,11 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
     sourceMapSupport.install({
       environment: 'node',
       retrieveFile(pathOrUrl: string) {
-        let path = pathOrUrl;
-        // If it's a file URL, convert to local path
-        // I could not find a way to handle non-URLs except to swallow an error
-        if (path.startsWith('file://')) {
-          try {
-            path = fileURLToPath(path);
-          } catch (e) {
-            /* swallow error */
-          }
-        }
-        path = normalizeSlashes(path);
-        return outputCache.get(path)?.content || '';
+          throw new Error("STUB");
       },
       redirectConflictingLibrary: true,
       onConflictingLibraryRedirect(request, parent, isMain, options, redirectedRequest) {
-        debug(
-          `Redirected an attempt to require source-map-support to instead receive @cspotcode/source-map-support.  "${
-            (parent as NodeJS.Module).filename
-          }" attempted to require or resolve "${request}" and was redirected to "${redirectedRequest}".`
-        );
+          throw new Error("STUB");
       },
     });
   }
@@ -727,7 +698,7 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
 
   function createTSError(diagnostics: ReadonlyArray<_ts.Diagnostic>) {
     const diagnosticText = formatDiagnostics(diagnostics, diagnosticHost);
-    const diagnosticCodes = diagnostics.map((x) => x.code);
+    const diagnosticCodes = diagnostics.map((x) => { throw new Error("STUB"); });
     return new TSError(diagnosticText, diagnosticCodes, diagnostics);
   }
 
@@ -800,41 +771,22 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
     // Use language services by default
     if (!options.compilerHost) {
       let projectVersion = 1;
-      const fileVersions = new Map(Array.from(rootFileNames).map((fileName) => [fileName, 0]));
+      const fileVersions = new Map(Array.from(rootFileNames).map((fileName) => { throw new Error("STUB"); }));
 
       const getCustomTransformers = () => {
-        if (typeof transformers === 'function') {
-          const program = service.getProgram();
-          return program ? transformers(program) : undefined;
-        }
-
-        return transformers;
+          throw new Error("STUB");
       };
 
       // Create the compiler host for type checking.
       const serviceHost: _ts.LanguageServiceHost & Required<Pick<_ts.LanguageServiceHost, 'fileExists' | 'readFile'>> =
         {
-          getProjectVersion: () => String(projectVersion),
-          getScriptFileNames: () => Array.from(rootFileNames),
+          getProjectVersion: () => { throw new Error("STUB"); },
+          getScriptFileNames: () => { throw new Error("STUB"); },
           getScriptVersion: (fileName: string) => {
-            const version = fileVersions.get(fileName);
-            return version ? version.toString() : '';
+              throw new Error("STUB");
           },
           getScriptSnapshot(fileName: string) {
-            // TODO ordering of this with getScriptVersion?  Should they sync up?
-            let contents = fileContents.get(fileName);
-
-            // Read contents into TypeScript memory cache.
-            if (contents === undefined) {
-              contents = cachedReadFile(fileName);
-              if (contents === undefined) return;
-
-              fileVersions.set(fileName, 1);
-              fileContents.set(fileName, contents);
-              projectVersion++;
-            }
-
-            return ts.ScriptSnapshot.fromString(contents);
+              throw new Error("STUB");
           },
           readFile: cachedReadFile,
           readDirectory: ts.sys.readDirectory,
@@ -842,11 +794,11 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
           fileExists: cachedLookup(debugFn('fileExists', fileExists)),
           directoryExists: cachedLookup(debugFn('directoryExists', ts.sys.directoryExists)),
           realpath: ts.sys.realpath ? cachedLookup(debugFn('realpath', ts.sys.realpath)) : undefined,
-          getNewLine: () => ts.sys.newLine,
-          useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
-          getCurrentDirectory: () => cwd,
-          getCompilationSettings: () => config.options,
-          getDefaultLibFileName: () => ts.getDefaultLibFilePath(config.options),
+          getNewLine: () => { throw new Error("STUB"); },
+          useCaseSensitiveFileNames: () => { throw new Error("STUB"); },
+          getCurrentDirectory: () => { throw new Error("STUB"); },
+          getCompilationSettings: () => { throw new Error("STUB"); },
+          getDefaultLibFileName: () => { throw new Error("STUB"); },
           getCustomTransformers: getCustomTransformers,
           trace: options.tsTrace,
         };
@@ -898,67 +850,18 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
       let previousProgram: _ts.Program | undefined = undefined;
 
       getOutput = (code: string, fileName: string) => {
-        updateMemoryCache(code, fileName);
-
-        const programBefore = service.getProgram();
-        if (programBefore !== previousProgram) {
-          debug(`compiler rebuilt Program instance when getting output for ${fileName}`);
-        }
-
-        const output = service.getEmitOutput(fileName);
-
-        // Get the relevant diagnostics - this is 3x faster than `getPreEmitDiagnostics`.
-        const diagnostics = service.getSemanticDiagnostics(fileName).concat(service.getSyntacticDiagnostics(fileName));
-
-        const programAfter = service.getProgram();
-
-        debug(
-          'invariant: Is service.getProject() identical before and after getting emit output and diagnostics? (should always be true) ',
-          programBefore === programAfter
-        );
-
-        previousProgram = programAfter;
-
-        const diagnosticList = filterDiagnostics(diagnostics, diagnosticFilters);
-        if (diagnosticList.length) reportTSError(diagnosticList);
-
-        if (output.emitSkipped) {
-          return [undefined, undefined, true];
-        }
-
-        // Throw an error when requiring `.d.ts` files.
-        if (output.outputFiles.length === 0) {
-          throw new TypeError(
-            `Unable to require file: ${relative(cwd, fileName)}\n` +
-              'This is usually the result of a faulty configuration or import. ' +
-              'Make sure there is a `.js`, `.json` or other executable extension with ' +
-              'loader attached before `ts-node` available.'
-          );
-        }
-
-        return [output.outputFiles[1].text, output.outputFiles[0].text, false];
+          throw new Error("STUB");
       };
 
       getTypeInfo = (code: string, fileName: string, position: number) => {
-        const normalizedFileName = normalizeSlashes(fileName);
-        updateMemoryCache(code, normalizedFileName);
-
-        const info = service.getQuickInfoAtPosition(normalizedFileName, position);
-        const name = ts.displayPartsToString(info ? info.displayParts : []);
-        const comment = ts.displayPartsToString(info ? info.documentation : []);
-
-        return { name, comment };
+          throw new Error("STUB");
       };
     } else {
       const sys: _ts.System & _ts.FormatDiagnosticsHost = {
         ...ts.sys,
         ...diagnosticHost,
         readFile: (fileName: string) => {
-          const cacheContents = fileContents.get(fileName);
-          if (cacheContents !== undefined) return cacheContents;
-          const contents = cachedReadFile(fileName);
-          if (contents) fileContents.set(fileName, contents);
-          return contents;
+            throw new Error("STUB");
         },
         readDirectory: ts.sys.readDirectory,
         getDirectories: cachedLookup(debugFn('getDirectories', ts.sys.getDirectories)),
@@ -1030,91 +933,23 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
       };
 
       getOutput = (code: string, fileName: string) => {
-        let outText = '';
-        let outMap = '';
-
-        updateMemoryCache(code, fileName);
-
-        const sourceFile = builderProgram.getSourceFile(fileName);
-        if (!sourceFile) throw new TypeError(`Unable to read file: ${fileName}`);
-
-        const program = builderProgram.getProgram();
-        const diagnostics = ts.getPreEmitDiagnostics(program, sourceFile);
-        const diagnosticList = filterDiagnostics(diagnostics, diagnosticFilters);
-        if (diagnosticList.length) reportTSError(diagnosticList);
-
-        const result = builderProgram.emit(
-          sourceFile,
-          (path, file, writeByteOrderMark) => {
-            if (path.endsWith('.map')) {
-              outMap = file;
-            } else {
-              outText = file;
-            }
-
-            if (options.emit) sys.writeFile(path, file, writeByteOrderMark);
-          },
-          undefined,
-          undefined,
-          customTransformers
-        );
-
-        if (result.emitSkipped) {
-          return [undefined, undefined, true];
-        }
-
-        // Throw an error when requiring files that cannot be compiled.
-        if (outText === '') {
-          if (program.isSourceFileFromExternalLibrary(sourceFile)) {
-            throw new TypeError(`Unable to compile file from external library: ${relative(cwd, fileName)}`);
-          }
-
-          throw new TypeError(
-            `Unable to require file: ${relative(cwd, fileName)}\n` +
-              'This is usually the result of a faulty configuration or import. ' +
-              'Make sure there is a `.js`, `.json` or other executable extension with ' +
-              'loader attached before `ts-node` available.'
-          );
-        }
-
-        return [outText, outMap, false];
+          throw new Error("STUB");
       };
 
       getTypeInfo = (code: string, fileName: string, position: number) => {
-        const normalizedFileName = normalizeSlashes(fileName);
-        updateMemoryCache(code, normalizedFileName);
-
-        const sourceFile = builderProgram.getSourceFile(normalizedFileName);
-        if (!sourceFile) throw new TypeError(`Unable to read file: ${fileName}`);
-
-        const node = getTokenAtPosition(ts, sourceFile, position);
-        const checker = builderProgram.getProgram().getTypeChecker();
-        const symbol = checker.getSymbolAtLocation(node);
-
-        if (!symbol) return { name: '', comment: '' };
-
-        const type = checker.getTypeOfSymbolAtLocation(symbol, node);
-        const signatures = [...type.getConstructSignatures(), ...type.getCallSignatures()];
-
-        return {
-          name: signatures.length
-            ? signatures.map((x) => checker.signatureToString(x)).join('\n')
-            : checker.typeToString(type),
-          comment: ts.displayPartsToString(symbol ? symbol.getDocumentationComment(checker) : []),
-        };
+          throw new Error("STUB");
       };
 
       // Write `.tsbuildinfo` when `--build` is enabled.
       if (options.emit && config.options.incremental) {
         process.on('exit', () => {
-          // Emits `.tsbuildinfo` to filesystem.
-          (builderProgram.getProgram() as any).emitBuildInfo();
+            throw new Error("STUB");
         });
       }
     }
   } else {
     getTypeInfo = () => {
-      throw new TypeError('Type information is unavailable in "--transpile-only"');
+        throw new Error("STUB");
     };
   }
 
@@ -1133,32 +968,7 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
         })
       : undefined;
     return (code: string, fileName: string): SourceOutput => {
-      let result: _ts.TranspileOutput;
-      if (customTranspiler) {
-        result = customTranspiler.transpile(code, {
-          fileName,
-        });
-      } else if (tsTranspileModule) {
-        result = tsTranspileModule(
-          code,
-          {
-            fileName,
-          },
-          nodeModuleEmitKind === 'nodeesm' ? 'module' : 'commonjs'
-        );
-      } else {
-        result = ts.transpileModule(code, {
-          fileName,
-          compilerOptions,
-          reportDiagnostics: true,
-          transformers: transformers as _ts.CustomTransformers | undefined,
-        });
-      }
-
-      const diagnosticList = filterDiagnostics(result.diagnostics || [], diagnosticFilters);
-      if (diagnosticList.length) reportTSError(diagnosticList);
-
-      return [result.outputText, result.sourceMapText ?? '{}', false];
+        throw new Error("STUB");
     };
   }
 
@@ -1237,28 +1047,18 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
   function addDiagnosticFilter(filter: DiagnosticFilter) {
     diagnosticFilters.push({
       ...filter,
-      filenamesAbsolute: filter.filenamesAbsolute.map((f) => normalizeSlashes(f)),
+      filenamesAbsolute: filter.filenamesAbsolute.map((f) => { throw new Error("STUB"); }),
     });
   }
 
   const getNodeEsmResolver = once(() =>
-    (require('../dist-raw/node-internal-modules-esm-resolve') as typeof _nodeInternalModulesEsmResolve).createResolve({
-      extensions,
-      preferTsExts: options.preferTsExts,
-      tsNodeExperimentalSpecifierResolution: options.experimentalSpecifierResolution,
-    })
+    { throw new Error("STUB"); }
   );
   const getNodeEsmGetFormat = once(() =>
-    (
-      require('../dist-raw/node-internal-modules-esm-get_format') as typeof _nodeInternalModulesEsmGetFormat
-    ).createGetFormat(options.experimentalSpecifierResolution, getNodeEsmResolver())
+    { throw new Error("STUB"); }
   );
   const getNodeCjsLoader = once(() =>
-    (require('../dist-raw/node-internal-modules-cjs-loader') as typeof _nodeInternalModulesCjsLoader).createCjsLoader({
-      extensions,
-      preferTsExts: options.preferTsExts,
-      nodeEsmResolver: getNodeEsmResolver(),
-    })
+    { throw new Error("STUB"); }
   );
 
   return {
@@ -1290,10 +1090,7 @@ export function createFromPreloadedConfig(foundConfigResult: ReturnType<typeof f
  */
 function createIgnore(ignoreBaseDir: string, ignore: RegExp[]) {
   return (fileName: string) => {
-    const relname = relative(ignoreBaseDir, fileName);
-    const path = normalizeSlashes(relname);
-
-    return ignore.some((x) => x.test(path));
+      throw new Error("STUB");
   };
 }
 
@@ -1342,20 +1139,7 @@ function registerExtension(ext: string, service: Service, originalHandler: (m: N
   const old = require.extensions[ext] || originalHandler;
 
   require.extensions[ext] = function (m: any, filename) {
-    if (service.ignored(filename)) return old(m, filename);
-
-    assertScriptCanLoadAsCJS(service, m, filename);
-
-    const _compile = m._compile;
-
-    m._compile = function (code: string, fileName: string) {
-      debug('module._compile', fileName);
-
-      const result = service.compile(code, fileName);
-      return _compile.call(this, result, fileName);
-    };
-
-    return old(m, filename);
+      throw new Error("STUB");
   };
 }
 
@@ -1418,11 +1202,7 @@ function updateSourceMap(sourceMapText: string, fileName: string) {
  */
 function filterDiagnostics(diagnostics: readonly _ts.Diagnostic[], filters: DiagnosticFilter[]) {
   return diagnostics.filter((d) =>
-    filters.every(
-      (f) =>
-        (!f.appliesToAllFiles && f.filenamesAbsolute.indexOf(d.file?.fileName!) === -1) ||
-        f.diagnosticsIgnored.indexOf(d.code) === -1
-    )
+    { throw new Error("STUB"); }
   );
 }
 

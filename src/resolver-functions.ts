@@ -83,43 +83,7 @@ export function createResolverFunctions(kwargs: {
     optionsOnlyWithNewerTsVersions: TSCommon.CompilerOptions,
     containingSourceFile?: TSCommon.SourceFile
   ): (TSCommon.ResolvedModule | undefined)[] => {
-    return moduleNames.map((moduleName, i) => {
-      const mode = containingSourceFile
-        ? (ts as any as TSInternal).getModeForResolutionAtIndex?.(containingSourceFile, i)
-        : undefined;
-      let { resolvedModule } = ts.resolveModuleName(
-        moduleName,
-        containingFile,
-        config.options,
-        host,
-        moduleResolutionCache,
-        redirectedReference,
-        mode
-      );
-      if (!resolvedModule && options.experimentalTsImportSpecifiers) {
-        const lastDotIndex = moduleName.lastIndexOf('.');
-        const ext = lastDotIndex >= 0 ? moduleName.slice(lastDotIndex) : '';
-        if (ext) {
-          const replacements = extensions.tsResolverEquivalents.get(ext);
-          for (const replacementExt of replacements ?? []) {
-            ({ resolvedModule } = ts.resolveModuleName(
-              moduleName.slice(0, -ext.length) + replacementExt,
-              containingFile,
-              config.options,
-              host,
-              moduleResolutionCache,
-              redirectedReference,
-              mode
-            ));
-            if (resolvedModule) break;
-          }
-        }
-      }
-      if (resolvedModule) {
-        fixupResolvedModule(resolvedModule);
-      }
-      return resolvedModule;
-    });
+      throw new Error("STUB");
   };
 
   // language service never calls this, but TS docs recommend that we implement it
@@ -129,11 +93,7 @@ export function createResolverFunctions(kwargs: {
       containingFile,
       resolutionMode?: TSCommon.ModuleKind.CommonJS | TSCommon.ModuleKind.ESNext
     ): TSCommon.ResolvedModuleWithFailedLookupLocations | undefined => {
-      const ret = ts.resolveModuleNameFromCache(moduleName, containingFile, moduleResolutionCache, resolutionMode);
-      if (ret && ret.resolvedModule) {
-        fixupResolvedModule(ret.resolvedModule);
-      }
-      return ret;
+        throw new Error("STUB");
     };
 
   const resolveTypeReferenceDirectives: TSCommon.LanguageServiceHost['resolveTypeReferenceDirectives'] = (
@@ -143,49 +103,7 @@ export function createResolverFunctions(kwargs: {
     options: TSCommon.CompilerOptions,
     containingFileMode?: TSCommon.SourceFile['impliedNodeFormat'] | undefined // new impliedNodeFormat is accepted by compilerHost
   ): (TSCommon.ResolvedTypeReferenceDirective | undefined)[] => {
-    // Note: seems to be called with empty typeDirectiveNames array for all files.
-    // TODO consider using `ts.loadWithTypeDirectiveCache`
-    return typeDirectiveNames.map((typeDirectiveName) => {
-      // Copy-pasted from TS source:
-      const nameIsString = typeof typeDirectiveName === 'string';
-      const mode = nameIsString
-        ? undefined
-        : (ts as any as TSInternal).getModeForFileReference!(typeDirectiveName, containingFileMode);
-      const strName = nameIsString ? typeDirectiveName : typeDirectiveName.fileName.toLowerCase();
-      let { resolvedTypeReferenceDirective } = ts.resolveTypeReferenceDirective(
-        strName,
-        containingFile,
-        config.options,
-        host,
-        redirectedReference,
-        undefined,
-        mode
-      );
-      if (typeDirectiveName === 'node' && !resolvedTypeReferenceDirective) {
-        // Resolve @types/node relative to project first, then __dirname (copy logic from elsewhere / refactor into reusable function)
-        let typesNodePackageJsonPath: string | undefined;
-        try {
-          typesNodePackageJsonPath = projectLocalResolveHelper('@types/node/package.json', true);
-        } catch {} // gracefully do nothing when @types/node is not installed for any reason
-        if (typesNodePackageJsonPath) {
-          const typeRoots = [resolve(typesNodePackageJsonPath, '../..')];
-          ({ resolvedTypeReferenceDirective } = ts.resolveTypeReferenceDirective(
-            typeDirectiveName,
-            containingFile,
-            {
-              ...config.options,
-              typeRoots,
-            },
-            host,
-            redirectedReference
-          ));
-        }
-      }
-      if (resolvedTypeReferenceDirective) {
-        fixupResolvedModule(resolvedTypeReferenceDirective);
-      }
-      return resolvedTypeReferenceDirective;
-    });
+      throw new Error("STUB");
   };
 
   return {

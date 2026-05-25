@@ -100,10 +100,7 @@ export function filterHooksByAPIVersion(
 
 /** @internal */
 export function registerAndCreateEsmHooks(opts?: RegisterOptions) {
-  // Automatically performs registration just like `-r ts-node/register`
-  const tsNodeInstance = register(opts);
-
-  return createEsmHooks(tsNodeInstance);
+    throw new Error("STUB");
 }
 
 export function createEsmHooks(tsNodeService: Service) {
@@ -176,26 +173,7 @@ export function createEsmHooks(tsNodeService: Service) {
     }
 
     return addShortCircuitFlag(async () => {
-      const parsed = parseUrl(specifier);
-      const { pathname, protocol, hostname } = parsed;
-
-      if (!isFileUrlOrNodeStyleSpecifier(parsed)) {
-        return entrypointFallback(defer);
-      }
-
-      if (protocol !== null && protocol !== 'file:') {
-        return entrypointFallback(defer);
-      }
-
-      // Malformed file:// URL?  We should always see `null` or `''`
-      if (hostname) {
-        // TODO file://./foo sets `hostname` to `'.'`.  Perhaps we should special-case this.
-        return entrypointFallback(defer);
-      }
-
-      // pathname is the path to be resolved
-
-      return entrypointFallback(() => nodeResolveImplementation.defaultResolve(specifier, context, defaultResolve));
+        throw new Error("STUB");
     });
   }
 
@@ -211,40 +189,7 @@ export function createEsmHooks(tsNodeService: Service) {
     format: NodeLoaderHooksFormat;
     source: string | Buffer | undefined;
   }> {
-    return addShortCircuitFlag(async () => {
-      // If we get a format hint from resolve() on the context then use it
-      // otherwise call the old getFormat() hook using node's old built-in defaultGetFormat() that ships with ts-node
-      const format =
-        context.format ?? (await getFormat(url, context, nodeGetFormatImplementation.defaultGetFormat)).format;
-
-      let source = undefined;
-      if (format !== 'builtin' && format !== 'commonjs') {
-        // Call the new defaultLoad() to get the source
-        const { source: rawSource } = await defaultLoad(
-          url,
-          {
-            ...context,
-            format,
-          },
-          defaultLoad
-        );
-
-        if (rawSource === undefined || rawSource === null) {
-          throw new Error(`Failed to load raw source: Format was '${format}' and url was '${url}''.`);
-        }
-
-        // Emulate node's built-in old defaultTransformSource() so we can re-use the old transformSource() hook
-        const defaultTransformSource: typeof transformSource = async (source, _context, _defaultTransformSource) => ({
-          source,
-        });
-
-        // Call the old hook
-        const { source: transformedSource } = await transformSource(rawSource, { url, format }, defaultTransformSource);
-        source = transformedSource;
-      }
-
-      return { format, source };
-    });
+      throw new Error("STUB");
   }
 
   async function getFormat(
@@ -284,7 +229,7 @@ export function createEsmHooks(tsNodeService: Service) {
     const tsNodeIgnored = tsNodeService.ignored(nativePath);
     const nodeEquivalentExt = extensions.nodeEquivalents.get(ext);
     if (nodeEquivalentExt && !tsNodeIgnored) {
-      nodeSays = await entrypointFallback(() => defer(formatUrl(pathToFileURL(nativePath + nodeEquivalentExt))));
+      nodeSays = await entrypointFallback(() => { throw new Error("STUB"); });
     } else {
       try {
         nodeSays = await entrypointFallback(defer);

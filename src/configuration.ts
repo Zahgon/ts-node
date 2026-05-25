@@ -234,7 +234,7 @@ export function readConfig(
     if (options.require) {
       // Modules are found relative to the tsconfig file, not the `dir` option
       const tsconfigRelativeResolver = createProjectLocalResolveHelper(dirname(configPath));
-      options.require = options.require.map((path: string) => tsconfigRelativeResolver(path, false));
+      options.require = options.require.map((path: string) => { throw new Error("STUB"); });
     }
     if (options.scopeDir) {
       options.scopeDir = resolve(basePath, options.scopeDir!);
@@ -295,7 +295,7 @@ export function readConfig(
         readFile,
         // Only used for globbing "files", "include", "exclude"
         // When `files` option disabled, we want to avoid the fs calls
-        readDirectory: files ? ts.sys.readDirectory : () => [],
+        readDirectory: files ? ts.sys.readDirectory : () => { throw new Error("STUB"); },
         useCaseSensitiveFileNames: ts.sys.useCaseSensitiveFileNames,
       },
       basePath,
@@ -417,23 +417,5 @@ export function getTsConfigDefaults(
   _include: string[] | undefined,
   _exclude: string[] | undefined
 ) {
-  const { composite = false } = config.options;
-  let rootDir: string | typeof ComputeAsCommonRootOfFiles = config.options.rootDir!;
-  if (rootDir == null) {
-    if (composite) rootDir = basePath;
-    // Return this symbol to avoid computing from `files`, which would require fs calls
-    else rootDir = ComputeAsCommonRootOfFiles;
-  }
-  const { outDir = rootDir } = config.options;
-  // Docs are wrong: https://www.typescriptlang.org/tsconfig#include
-  // Docs say **, but it's actually **/*; compiler throws error for **
-  const include = _files ? [] : ['**/*'];
-  const files = _files ?? [];
-  // Docs are misleading: https://www.typescriptlang.org/tsconfig#exclude
-  // Docs say it excludes node_modules, bower_components, jspm_packages, but actually those are excluded via behavior of "include"
-  const exclude = _exclude ?? [outDir]; // TODO technically, outDir is absolute path, but exclude should be relative glob pattern?
-
-  // TODO compute baseUrl
-
-  return { rootDir, outDir, include, files, exclude, composite };
+    throw new Error("STUB");
 }

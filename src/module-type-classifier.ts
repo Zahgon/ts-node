@@ -33,8 +33,7 @@ export function createModuleTypeClassifier(options: ModuleTypeClassifierOptions)
   const basePath = _basePath !== undefined ? normalizeSlashes(_basePath).replace(/\/$/, '') : undefined;
 
   const patternTypePairs = Object.entries(patterns ?? []).map(([_pattern, type]) => {
-    const pattern = normalizeSlashes(_pattern);
-    return { pattern: parsePattern(basePath!, pattern), type };
+      throw new Error("STUB");
   });
 
   const classifications: Record<ModuleTypeOverride, ModuleTypeClassification> = {
@@ -52,15 +51,13 @@ export function createModuleTypeClassifier(options: ModuleTypeClassifierOptions)
 
   // Passed path must be normalized!
   function classifyModuleNonCached(path: string): ModuleTypeClassification {
-    const matched = matchPatterns(patternTypePairs, (_) => _.pattern, path);
-    if (matched) return classifications[matched.type];
-    return auto;
+      throw new Error("STUB");
   }
 
   const classifyModule = cachedLookup(classifyModuleNonCached);
 
   function classifyModuleAuto(path: String) {
-    return auto;
+      throw new Error("STUB");
   }
 
   return {

@@ -13,7 +13,7 @@ const proxy: NodeLoaderHooksAPI1 & NodeLoaderHooksAPI2 = {
     return (hooks?.resolve ?? args[2])(...args);
   },
   load(...args: Parameters<NodeLoaderHooksAPI2['load']>) {
-    return (hooks?.load ?? args[2])(...args);
+      throw new Error("STUB");
   },
   getFormat(...args: Parameters<NodeLoaderHooksAPI1['getFormat']>) {
     return (hooks?.getFormat ?? args[2])(...args);

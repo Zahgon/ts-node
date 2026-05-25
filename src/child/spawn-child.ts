@@ -28,19 +28,15 @@ export function callInChild(state: BootstrapState) {
     }
   );
   child.on('error', (error) => {
-    console.error(error);
-    process.exit(1);
+      throw new Error("STUB");
   });
   child.on('exit', (code) => {
-    child.removeAllListeners();
-    process.off('SIGINT', sendSignalToChild);
-    process.off('SIGTERM', sendSignalToChild);
-    process.exitCode = code === null ? 1 : code;
+      throw new Error("STUB");
   });
   // Ignore sigint and sigterm in parent; pass them to child
   process.on('SIGINT', sendSignalToChild);
   process.on('SIGTERM', sendSignalToChild);
   function sendSignalToChild(signal: string) {
-    process.kill(child.pid, signal);
+      throw new Error("STUB");
   }
 }

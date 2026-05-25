@@ -247,78 +247,7 @@ export function createRepl(options: CreateReplOptions = {}) {
     _filename: string,
     callback: (err: Error | null, result?: any) => any
   ) {
-    // TODO: Figure out how to handle completion here.
-    if (code === '.scope') {
-      callback(null);
-      return;
-    }
-
-    try {
-      const evalResult = evalCodeInternal({
-        code,
-        enableTopLevelAwait: true,
-        context,
-      });
-
-      if (evalResult.containsTopLevelAwait) {
-        (async () => {
-          try {
-            callback(null, await evalResult.valuePromise);
-          } catch (promiseError) {
-            handleError(promiseError);
-          }
-        })();
-      } else {
-        callback(null, evalResult.value);
-      }
-    } catch (error) {
-      handleError(error);
-    }
-
-    // Log TSErrors, check if they're recoverable, log helpful hints for certain
-    // well-known errors, and invoke `callback()`
-    // TODO should evalCode API get the same error-handling benefits?
-    function handleError(error: unknown) {
-      // Don't show TLA hint if the user explicitly disabled repl top level await
-      const canLogTopLevelAwaitHint = service!.options.experimentalReplAwait !== false && !service!.shouldReplAwait;
-      if (error instanceof TSError) {
-        // Support recoverable compilations using >= node 6.
-        const { Recoverable } = getNodeRepl();
-        if (Recoverable && isRecoverable(error)) {
-          callback(new Recoverable(error));
-          return;
-        } else {
-          _console.error(error);
-
-          if (
-            canLogTopLevelAwaitHint &&
-            error.diagnosticCodes.some((dC) => topLevelAwaitDiagnosticCodes.includes(dC))
-          ) {
-            _console.error(getTopLevelAwaitHint());
-          }
-          callback(null);
-        }
-      } else {
-        let _error = error as Error | undefined;
-        if (
-          canLogTopLevelAwaitHint &&
-          _error instanceof SyntaxError &&
-          _error.message?.includes('await is only valid')
-        ) {
-          try {
-            // Only way I know to make our hint appear after the error
-            _error.message += `\n\n${getTopLevelAwaitHint()}`;
-            _error.stack = _error.stack?.replace(/(SyntaxError:.*)/, (_, $1) => `${$1}\n\n${getTopLevelAwaitHint()}`);
-          } catch {}
-        }
-        callback(_error as Error);
-      }
-    }
-    function getTopLevelAwaitHint() {
-      return `Hint: REPL top-level await requires TypeScript version 3.8 or higher and target ES2018 or higher. You are using TypeScript ${
-        service!.ts.version
-      } and target ${service!.ts.ScriptTarget[service!.config.options.target!]}.`;
-    }
+      throw new Error("STUB");
   }
 
   // Note: `code` argument is deprecated
@@ -384,9 +313,9 @@ export function createRepl(options: CreateReplOptions = {}) {
       if (!service?.transpileOnly) {
         state.input += `// @ts-ignore\n${builtinModules
           .filter(
-            (name) => !name.startsWith('_') && !name.includes('/') && !['console', 'module', 'process'].includes(name)
+            (name) => { throw new Error("STUB"); }
           )
-          .map((name) => `declare import ${name} = require('${name}')`)
+          .map((name) => { throw new Error("STUB"); })
           .join(';')}\n`;
       }
     }
@@ -397,19 +326,7 @@ export function createRepl(options: CreateReplOptions = {}) {
     repl.defineCommand('type', {
       help: 'Check the type of a TypeScript identifier',
       action: function (identifier: string) {
-        if (!identifier) {
-          repl.displayPrompt();
-          return;
-        }
-
-        const undo = appendToEvalState(state, identifier);
-        const { name, comment } = service!.getTypeInfo(state.input, state.path, state.input.length);
-
-        undo();
-
-        if (name) repl.outputStream.write(`${name}\n`);
-        if (comment) repl.outputStream.write(`${comment}\n`);
-        repl.displayPrompt();
+          throw new Error("STUB");
       },
     });
 
@@ -418,10 +335,7 @@ export function createRepl(options: CreateReplOptions = {}) {
       const historyPath = env.TS_NODE_HISTORY || join(homedir(), '.ts_node_repl_history');
 
       repl.setupHistory(historyPath, (err) => {
-        if (!err) return;
-
-        _console.error(err);
-        process.exit(1);
+          throw new Error("STUB");
       });
     }
 
@@ -576,8 +490,7 @@ function appendCompileAndEvalInput(options: {
     // This is safe since the output will not change since we can only get here with successful inputs,
     // and adding a semicolon to the end of a successful input won't ever change the output.
     state.input = state.input.replace(/([^\n\s])([\n\s]*)$/, (all, lastChar, whitespace) => {
-      if (lastChar !== ';') return `${lastChar};${whitespace}`;
-      return all;
+        throw new Error("STUB");
     });
   }
 
@@ -596,13 +509,13 @@ function appendCompileAndEvalInput(options: {
           containsTopLevelAwait = true;
           commands.push({
             mustAwait: true,
-            execCommand: () => runInContext(wrappedResult, state.path, context),
+            execCommand: () => { throw new Error("STUB"); },
           });
           continue;
         }
       }
       commands.push({
-        execCommand: () => runInContext(change.value, state.path, context),
+        execCommand: () => { throw new Error("STUB"); },
       });
     }
   }
@@ -613,18 +526,13 @@ function appendCompileAndEvalInput(options: {
     return {
       containsTopLevelAwait,
       valuePromise: (async () => {
-        let value;
-        for (const command of commands) {
-          const r = command.execCommand();
-          value = command.mustAwait ? await r : r;
-        }
-        return value;
+          throw new Error("STUB");
       })(),
     };
   } else {
     return {
       containsTopLevelAwait: false,
-      value: commands.reduce<any>((_, c) => c.execCommand(), undefined),
+      value: commands.reduce<any>((_, c) => { throw new Error("STUB"); }, undefined),
     };
   }
 }
@@ -656,10 +564,7 @@ function appendToEvalState(state: EvalState, input: string) {
   state.version++;
 
   return function () {
-    state.input = undoInput;
-    state.output = undoOutput;
-    state.version = undoVersion;
-    state.lines = undoLines;
+      throw new Error("STUB");
   };
 }
 
@@ -720,8 +625,7 @@ const topLevelAwaitDiagnosticCodes = [
  */
 function isRecoverable(error: TSError) {
   return error.diagnosticCodes.every((code) => {
-    const deps = RECOVERY_CODES.get(code);
-    return deps === null || (deps && error.diagnosticCodes.some((code) => deps.has(code)));
+      throw new Error("STUB");
   });
 }
 

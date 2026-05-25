@@ -58,7 +58,7 @@ const parseConfigHost = {
     includes: readonly string[],
     depth?: number
   ) {
-    return [];
+      throw new Error("STUB");
   },
   fileExists(path: string) {
     return false;

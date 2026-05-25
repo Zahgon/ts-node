@@ -73,25 +73,19 @@ export function createTsTranspileModule(
   const newLine = getNewLineCharacter(options);
   // Create a compilerHost object to allow the compiler to read and write files
   const compilerHost: CompilerHost = {
-    getSourceFile: (fileName) => (fileName === normalizePath(inputFileName) ? sourceFile : undefined),
+    getSourceFile: (fileName) => { throw new Error("STUB"); },
     writeFile: (name, text) => {
-      if (fileExtensionIs(name, '.map')) {
-        Debug.assertEqual(sourceMapText, undefined, 'Unexpected multiple source map outputs, file:', name);
-        sourceMapText = text;
-      } else {
-        Debug.assertEqual(outputText, undefined, 'Unexpected multiple outputs, file:', name);
-        outputText = text;
-      }
+        throw new Error("STUB");
     },
-    getDefaultLibFileName: () => 'lib.d.ts',
-    useCaseSensitiveFileNames: () => true,
-    getCanonicalFileName: (fileName) => fileName,
-    getCurrentDirectory: () => '',
-    getNewLine: () => newLine,
-    fileExists: (fileName): boolean => fileName === inputFileName || fileName === packageJsonFileName,
-    readFile: (fileName) => (fileName === packageJsonFileName ? `{"type": "${_packageJsonType}"}` : ''),
-    directoryExists: () => true,
-    getDirectories: () => [],
+    getDefaultLibFileName: () => { throw new Error("STUB"); },
+    useCaseSensitiveFileNames: () => { throw new Error("STUB"); },
+    getCanonicalFileName: (fileName) => { throw new Error("STUB"); },
+    getCurrentDirectory: () => { throw new Error("STUB"); },
+    getNewLine: () => { throw new Error("STUB"); },
+    fileExists: (fileName): boolean => { throw new Error("STUB"); },
+    readFile: (fileName) => { throw new Error("STUB"); },
+    directoryExists: () => { throw new Error("STUB"); },
+    getDirectories: () => { throw new Error("STUB"); },
   };
 
   let inputFileName: string;

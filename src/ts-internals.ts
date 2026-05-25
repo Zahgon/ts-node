@@ -15,50 +15,7 @@ export const createTsInternals = cachedLookup(createTsInternalsUncached);
  * exported directly from this file.
  */
 function createTsInternalsUncached(_ts: TSCommon) {
-  const ts = _ts as TSCommon & TSInternal;
-  /**
-   * Copied from:
-   * https://github.com/microsoft/TypeScript/blob/v4.3.2/src/compiler/commandLineParser.ts#L2821-L2846
-   */
-  function getExtendsConfigPath(
-    extendedConfig: string,
-    host: _ts.ParseConfigHost,
-    basePath: string,
-    errors: _ts.Push<_ts.Diagnostic>,
-    createDiagnostic: (message: _ts.DiagnosticMessage, arg1?: string) => _ts.Diagnostic
-  ) {
-    extendedConfig = normalizeSlashes(extendedConfig);
-    if (isRootedDiskPath(extendedConfig) || startsWith(extendedConfig, './') || startsWith(extendedConfig, '../')) {
-      let extendedConfigPath = getNormalizedAbsolutePath(extendedConfig, basePath);
-      if (!host.fileExists(extendedConfigPath) && !endsWith(extendedConfigPath, ts.Extension.Json)) {
-        extendedConfigPath = `${extendedConfigPath}.json`;
-        if (!host.fileExists(extendedConfigPath)) {
-          errors.push(createDiagnostic(ts.Diagnostics.File_0_not_found, extendedConfig));
-          return undefined;
-        }
-      }
-      return extendedConfigPath;
-    }
-    // If the path isn't a rooted or relative path, resolve like a module
-    const tsGte5_3_0 = versionGteLt(ts.version, '5.3.0');
-    const resolved = ts.nodeModuleNameResolver(
-      extendedConfig,
-      combinePaths(basePath, 'tsconfig.json'),
-      { moduleResolution: ts.ModuleResolutionKind.NodeJs },
-      host,
-      /*cache*/ undefined,
-      /*projectRefs*/ undefined,
-      /*conditionsOrIsConfigLookup*/ tsGte5_3_0 ? undefined : true,
-      /*isConfigLookup*/ tsGte5_3_0 ? true : undefined
-    );
-    if (resolved.resolvedModule) {
-      return resolved.resolvedModule.resolvedFileName;
-    }
-    errors.push(createDiagnostic(ts.Diagnostics.File_0_not_found, extendedConfig));
-    return undefined;
-  }
-
-  return { getExtendsConfigPath };
+    throw new Error("STUB");
 }
 
 // These functions have alternative implementation to avoid copying too much from TS
@@ -66,7 +23,7 @@ function isRootedDiskPath(path: string) {
   return isAbsolute(path);
 }
 function combinePaths(path: string, ...paths: (string | undefined)[]): string {
-  return normalizeSlashes(resolve(path, ...(paths.filter((path) => path) as string[])));
+  return normalizeSlashes(resolve(path, ...(paths.filter((path) => { throw new Error("STUB"); }) as string[])));
 }
 function getNormalizedAbsolutePath(fileName: string, currentDirectory: string | undefined) {
   return normalizeSlashes(currentDirectory != null ? resolve(currentDirectory!, fileName) : resolve(fileName));
@@ -144,12 +101,12 @@ const directoriesMatcher: WildcardMatcher = {
    * files or directories, does not match subdirectories that start with a . character
    */
   doubleAsteriskRegexFragment: `(/[^/.][^/]*)*?`,
-  replaceWildcardCharacter: (match) => replaceWildcardCharacter(match, directoriesMatcher.singleAsteriskRegexFragment),
+  replaceWildcardCharacter: (match) => { throw new Error("STUB"); },
 };
 const excludeMatcher: WildcardMatcher = {
   singleAsteriskRegexFragment: '[^/]*',
   doubleAsteriskRegexFragment: '(/.+?)?',
-  replaceWildcardCharacter: (match) => replaceWildcardCharacter(match, excludeMatcher.singleAsteriskRegexFragment),
+  replaceWildcardCharacter: (match) => { throw new Error("STUB"); },
 };
 function getNormalizedPathComponents(path: string, currentDirectory: string | undefined) {
   return reducePathComponents(getPathComponents(path, currentDirectory));
@@ -241,11 +198,7 @@ function getEncodedRootLength(path: string): number {
   return 0;
 }
 function ensureTrailingDirectorySeparator(path: string) {
-  if (!hasTrailingDirectorySeparator(path)) {
-    return path + directorySeparator;
-  }
-
-  return path;
+    throw new Error("STUB");
 }
 function hasTrailingDirectorySeparator(path: string) {
   return path.length > 0 && isAnyDirectorySeparator(path.charCodeAt(path.length - 1));
@@ -264,19 +217,10 @@ const directorySeparator = '/';
 const altDirectorySeparator = '\\';
 const urlSchemeSeparator = '://';
 function isVolumeCharacter(charCode: number) {
-  return (
-    (charCode >= CharacterCodes.a && charCode <= CharacterCodes.z) ||
-    (charCode >= CharacterCodes.A && charCode <= CharacterCodes.Z)
-  );
+    throw new Error("STUB");
 }
 function getFileUrlVolumeSeparatorEnd(url: string, start: number) {
-  const ch0 = url.charCodeAt(start);
-  if (ch0 === CharacterCodes.colon) return start + 1;
-  if (ch0 === CharacterCodes.percent && url.charCodeAt(start + 1) === CharacterCodes._3) {
-    const ch2 = url.charCodeAt(start + 2);
-    if (ch2 === CharacterCodes.a || ch2 === CharacterCodes.A) return start + 3;
-  }
-  return -1;
+    throw new Error("STUB");
 }
 function some<T>(array: readonly T[] | undefined): array is readonly T[];
 function some<T>(array: readonly T[] | undefined, predicate: (value: T) => boolean): boolean;

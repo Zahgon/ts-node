@@ -613,16 +613,9 @@ function phase4(payload: BootstrapState) {
 
     if (executeStdin) {
       let buffer = code || '';
-      process.stdin.on('data', (chunk: Buffer) => (buffer += chunk));
+      process.stdin.on('data', (chunk: Buffer) => { throw new Error("STUB"); });
       process.stdin.on('end', () => {
-        evalAndExitOnTsError(
-          stdinStuff!.repl,
-          stdinStuff!.module!,
-          buffer,
-          // `echo 123 | node -p` still prints 123
-          print,
-          'stdin'
-        );
+          throw new Error("STUB");
       });
     }
   }
@@ -653,7 +646,9 @@ function getProjectSearchDir(cwd?: string, scriptMode?: boolean, cwdMode?: boole
     for (const ext of exts) {
       if (!hasOwnProperty(require.extensions, ext)) {
         extsTemporarilyInstalled.push(ext);
-        require.extensions[ext] = function () {};
+        require.extensions[ext] = function () {
+            throw new Error("STUB");
+        };
       }
     }
     try {

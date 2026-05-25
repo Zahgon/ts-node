@@ -40,7 +40,7 @@ export function assign<T extends object>(initialValue: T, ...sources: Array<T>):
  * @internal
  */
 export function split(value: string | undefined) {
-  return typeof value === 'string' ? value.split(/ *, */g).filter((v) => v !== '') : undefined;
+  return typeof value === 'string' ? value.split(/ *, */g).filter((v) => { throw new Error("STUB"); }) : undefined;
 }
 
 /**
@@ -76,12 +76,7 @@ export function cachedLookup<T, R>(fn: (arg: T) => R): (arg: T) => R {
   const cache = new Map<T, R>();
 
   return (arg: T): R => {
-    if (!cache.has(arg)) {
-      const v = fn(arg);
-      cache.set(arg, v);
-      return v;
-    }
-    return cache.get(arg)!;
+      throw new Error("STUB");
   };
 }
 
@@ -112,9 +107,7 @@ export function attemptRequireWithV8CompileCache(requireFn: typeof require, spec
  */
 export function createProjectLocalResolveHelper(localDirectory: string) {
   return function projectLocalResolveHelper(specifier: string, fallbackToTsNodeRelative: boolean) {
-    return require.resolve(specifier, {
-      paths: fallbackToTsNodeRelative ? [localDirectory, __dirname] : [localDirectory],
-    });
+      throw new Error("STUB");
   };
 }
 /** @internal */
@@ -143,10 +136,7 @@ export function once<Fn extends (...args: any[]) => any>(fn: Fn) {
   let value: ReturnType<Fn>;
   let ran = false;
   function onceFn(...args: Parameters<Fn>): ReturnType<Fn> {
-    if (ran) return value;
-    value = fn(...args);
-    ran = true;
-    return value;
+      throw new Error("STUB");
   }
   return onceFn;
 }
@@ -165,6 +155,6 @@ export function versionGteLt(version: string, gteRequirement: string, ltRequirem
   return isGte && isLt;
 
   function parse(requirement: string) {
-    return requirement.split(/[\.-]/).map((s) => parseInt(s, 10));
+    return requirement.split(/[\.-]/).map((s) => { throw new Error("STUB"); });
   }
 }

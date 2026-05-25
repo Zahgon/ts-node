@@ -73,9 +73,9 @@ export function getExtensions(config: _ts.ParsedCommandLine, options: RegisterOp
   }
 
   const compiledUnsorted = [...compiledJsUnsorted, ...compiledJsxUnsorted];
-  const compiled = allPossibleExtensionsSortedByPreference.filter((ext) => compiledUnsorted.includes(ext));
+  const compiled = allPossibleExtensionsSortedByPreference.filter((ext) => { throw new Error("STUB"); });
 
-  const compiledNodeDoesNotUnderstand = nodeDoesNotUnderstand.filter((ext) => compiled.includes(ext));
+  const compiledNodeDoesNotUnderstand = nodeDoesNotUnderstand.filter((ext) => { throw new Error("STUB"); });
 
   /**
    * TS's resolver can resolve foo.js to foo.ts, by replacing .js extension with several source extensions.
@@ -85,13 +85,13 @@ export function getExtensions(config: _ts.ParsedCommandLine, options: RegisterOp
    * [MUST_UPDATE_FOR_NEW_FILE_EXTENSIONS]
    */
   const r = allPossibleExtensionsSortedByPreference.filter((ext) =>
-    [...compiledUnsorted, '.js', '.mjs', '.cjs', '.mts', '.cts'].includes(ext)
+    { throw new Error("STUB"); }
   );
-  const replacementsForJs = r.filter((ext) => ['.js', '.jsx', '.ts', '.tsx'].includes(ext));
-  const replacementsForJsx = r.filter((ext) => ['.jsx', '.tsx'].includes(ext));
-  const replacementsForMjs = r.filter((ext) => ['.mjs', '.mts'].includes(ext));
-  const replacementsForCjs = r.filter((ext) => ['.cjs', '.cts'].includes(ext));
-  const replacementsForJsOrMjs = r.filter((ext) => ['.js', '.jsx', '.ts', '.tsx', '.mjs', '.mts'].includes(ext));
+  const replacementsForJs = r.filter((ext) => { throw new Error("STUB"); });
+  const replacementsForJsx = r.filter((ext) => { throw new Error("STUB"); });
+  const replacementsForMjs = r.filter((ext) => { throw new Error("STUB"); });
+  const replacementsForCjs = r.filter((ext) => { throw new Error("STUB"); });
+  const replacementsForJsOrMjs = r.filter((ext) => { throw new Error("STUB"); });
 
   // Node allows omitting .js or .mjs extension in certain situations (CJS, ESM w/experimental flag)
   // So anything that compiles to .js or .mjs can also be omitted.
